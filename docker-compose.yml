@@ -13,6 +13,8 @@ name: ${COMPOSE_PROJECT_NAME:-pgstack}
 
 services:
   postgres:
+    labels:
+      netdata.cloud/app: "compartilhado"
     image: ${POSTGRES_IMAGE:-pgvector/pgvector:pg18}
     container_name: ${POSTGRES_CONTAINER_NAME:-postgres}
     restart: unless-stopped
@@ -24,7 +26,8 @@ services:
     mem_limit: 4g
     shm_size: ${POSTGRES_SHM_SIZE:-2gb}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "172.17.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -80,6 +83,8 @@ services:
       - dbnet
 
   pgbouncer:
+    labels:
+      netdata.cloud/app: "delfus"
     image: edoburu/pgbouncer:latest
     container_name: ${PGBOUNCER_CONTAINER_NAME:-pgbouncer}
     restart: unless-stopped
@@ -87,7 +92,8 @@ services:
     # tempo — pgbouncer multiplexa conexões, não acumula estado.
     mem_limit: 128m
     ports:
-      - "${PGBOUNCER_PORT:-6432}:5432"
+      - "127.0.0.1:${PGBOUNCER_PORT:-6432}:5432"
+      - "172.17.0.1:${PGBOUNCER_PORT:-6432}:5432"
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
@@ -125,6 +131,8 @@ services:
       - dbnet
 
   pgbouncer-quati:
+    labels:
+      netdata.cloud/app: "quatim"
     image: edoburu/pgbouncer:latest
     container_name: ${PGBOUNCER_QUATI_CONTAINER_NAME:-pgbouncer-quati}
     restart: unless-stopped
@@ -132,7 +140,8 @@ services:
     # tempo — pgbouncer multiplexa conexões, não acumula estado.
     mem_limit: 128m
     ports:
-      - "${PGBOUNCER_QUATI_PORT:-6433}:5432"
+      - "127.0.0.1:${PGBOUNCER_QUATI_PORT:-6433}:5432"
+      - "172.17.0.1:${PGBOUNCER_QUATI_PORT:-6433}:5432"
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
@@ -164,6 +173,8 @@ services:
       - dbnet
 
   backup-scheduler:
+    labels:
+      netdata.cloud/app: "compartilhado"
     build:
       context: ./docker/backup
       args:
